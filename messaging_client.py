@@ -112,6 +112,8 @@ import requests
 # You must use cryptography.io for all cryptographic functions.
 # Your implementation must work on SCC machines.
 # ===========================================================================
+import cryptography
+import hashlib
 
 
 POLL_INTERVAL = 1.0   # seconds between mailbox checks
@@ -143,6 +145,7 @@ def b64d(text: str) -> bytes:
     return base64.b64decode(text.encode("ascii"), validate=True)
 
 
+# stretch exercise, lab 5
 def encode_fields(label: str, *fields) -> bytes:
     """Encode several values into one unambiguous byte string.
 
@@ -157,7 +160,7 @@ def encode_fields(label: str, *fields) -> bytes:
         out += len(item).to_bytes(4, "big") + item
     return bytes(out)
 
-
+# need to implement whenever this is called
 class SecurityError(Exception):
     """Raise this whenever a security check fails."""
 
@@ -247,6 +250,7 @@ class MessagingClient:
                 json.dump(self.state, f)
             os.replace(tmp, self.state_path)
 
+    # lab 6 task 3 + lab 7
     def _request(self, method: str, path: str, body: dict = None, authenticated: bool = True) -> dict:
         """Send a request to the server and return its JSON reply. This is how
         all your client-server messages are sent (/register, /lookup, /send,
@@ -276,6 +280,7 @@ class MessagingClient:
     # ----------------------------------------------------------------------
 
     def create_identity(self, name: str) -> None:
+        # lab 7
         # 1. Generate this user's long-term key pair(s).
         # <your key generation here>
 
@@ -291,6 +296,7 @@ class MessagingClient:
             "keys": {},               # a dictionary storing the shared key you have agreed with each peer (as b64e text)
         })
 
+        # lab 5 (client id requires hashing)
         # 3. Set the client ID: a whitespace-free string you share out of band,
         #    which must never change for this user. Think about how another
         #    user, given this ID, could check that keys claiming to be yours
@@ -302,6 +308,7 @@ class MessagingClient:
     
         raise NotImplementedError("TODO: create_identity")
 
+    # lab 5 (bytes)
     def load_keys(self) -> None:
         """
         Rebuild your key objects from the values saved in self.state.
@@ -336,6 +343,7 @@ class MessagingClient:
     # _request calls both functions for you on every request, so you never call them directly.
     # ----------------------------------------------------------------------
 
+    # lab 8 (using tls and public key certificates)
     def server_options(self) -> dict:
         """
         Return extra keyword arguments passed to requests on EVERY request,
@@ -355,6 +363,7 @@ class MessagingClient:
         raise NotImplementedError("TODO: server_options")
         """
 
+    # (signatures)
     def auth_headers(self, method: str, path: str, body: bytes) -> dict:
         """
         Return the headers to send with every request (every
@@ -434,6 +443,7 @@ class MessagingClient:
     # ----------------------------------------------------------------------
 
 
+    # lab 5 (verifying if the key is valid and its signature)
     def verify_contact_keys(self, peer_id: str, record: dict) -> dict:
         """
         Check that a record returned by GET /lookup/<peer_id> genuinely belongs
@@ -455,7 +465,7 @@ class MessagingClient:
         # 3. Return the verified public information.
         raise NotImplementedError("TODO: verify_contact_keys")
 
-
+    # lab 7 (applying shared symmetric keys)
     def agree_key(self, peer_id: str, peer_info: dict) -> bytes:
         """
         Agree a shared symmetric key with peer_id, whose verified public
@@ -472,7 +482,7 @@ class MessagingClient:
         #    to repeat this, and so it survives a restart. Then return it.tImplementedError("TODO: agree_key")
         raise NotImplementedError("TODO: agree_key")
 
-
+    # lab 6 (sending and encrypting messages)
     def send_message(self, peer_id: str, text: str) -> None:
         """
         Send text (the message) to peer_id. Called whenever the user types a
@@ -492,7 +502,7 @@ class MessagingClient:
         #    decrypt it, and send it with POST /send.
         raise NotImplementedError("TODO: send_message")
 
-
+    # lab 6 (opening envelopes), lab 7 (receiving envelopes)
     def handle_envelope(self, envelope: dict):
         """
         Process one envelope collected from the server. The provided polling
@@ -512,6 +522,7 @@ class MessagingClient:
         # 3. For a normal message, call unprotect_message and return the text.
         raise NotImplementedError("TODO: handle_envelope")
 
+    # lab 6 (encrypting messages)
     def unprotect_message(self, envelope: dict) -> str:
         """
         Recover the text from a message envelope. Return the text only if every

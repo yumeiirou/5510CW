@@ -133,7 +133,7 @@ def encode_fields(label: str, *fields) -> bytes:
         out += len(item).to_bytes(4, "big") + item
     return bytes(out)
 
-
+# raised when a request should be refused
 class APIError(Exception):
     """Raise inside a handler to send an error response, e.g. APIError(401, "bad auth")."""
 
@@ -178,6 +178,7 @@ MAILBOXES = {}           # client ID -> list of envelopes waiting for collection
 # URL_SCHEME and server_options; the two must match.
 # ----------------------------------------------------------------------
 
+# lab 8 (protect the channel, tls and certification)
 def setup_server_security(httpd: ThreadingHTTPServer, host: str) -> ThreadingHTTPServer:
     """
     Protect the channel between the server and its clients, and return the
@@ -206,7 +207,7 @@ def setup_server_security(httpd: ThreadingHTTPServer, host: str) -> ThreadingHTT
 # two functions must match.
 # ===========================================================================
 
-
+# lab 5 (verifies the identity of the user with their client ID)
 def get_caller(req: Request) -> str:
     """
     Return the client ID of the user making this request, or raise
@@ -346,7 +347,7 @@ ROUTES = {
 # sending messages in someone else's name (SR2).
 # ===========================================================================
 
-
+# lab 5
 def check_registration(client_id: str, name: str, public_info: dict) -> None:
     """
     Check a new user's registration before it is stored. Raise APIError(400,
